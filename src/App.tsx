@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ROLES, loadDataset, type Dataset, type RoleName } from './data'
+import { ingestGrid } from './grid'
 import {
   emptyGame, newSeries, burnedBefore, usedInSeries, recommend, winEstimate, poolDepth, prepSheet,
   type Series, type Side, type GameDraft,
@@ -17,12 +18,39 @@ export default function App() {
   const [series, setSeries] = useState<Series>(newSeries())
   const [game, setGame] = useState(0)
   const [slot, setSlot] = useState<{ side: Side; role: RoleName } | null>(null)
+  const [source, setSource] = useState('Public pro data (Leaguepedia)')
+  const [busy, setBusy] = useState('')
+  const [ingestError, setIngestError] = useState('')
 
   useEffect(() => { loadDataset().then((d) => {
     setDs(d)
     const top = Object.entries(d.teams).filter(([, t]) => t.games >= 10).sort((a, b) => b[1].games - a[1].games).map(([k]) => k)
     setMyTeam(top[0] ?? ''); setOppTeam(top[1] ?? top[0] ?? '')
   }) }, [])
+
+  const loadGrid = async (fileList: FileList | null) => {
+    if (!fileList || !fileList.length || !ds) return
+    const files = Array.from(fileList)
+    const find = (re: RegExp) => files.find((f) => re.test(f.name))
+    const games = find(/games\.csv$/i), rosters = find(/rosters\.csv$/i), teamsF = find(/teams\.csv$/i)
+    if (!games || !rosters) { setIngestError("Pick the GRID starter's meta/games.csv and meta/rosters.csv (teams.csv optional)."); return }
+    setBusy('Reading GRID files…'); setIngestError('')
+    try {
+      const [g, r, t] = await Promise.all([
+        games.text(), rosters.text(), teamsF ? teamsF.text() : Promise.resolve(undefined),
+      ])
+      setBusy('Building profiles…')
+      const next = ingestGrid({ games: g, rosters: r, teams: t }, ds.champions)
+      const names = Object.entries(next.teams).filter(([, v]) => v.games >= 10).sort((x, y) => y[1].games - x[1].games).map(([k]) => k)
+      setDs(next); setSource(`GRID official data (${next.meta.games} games)`)
+      setMyTeam(names[0] ?? ''); setOppTeam(names[1] ?? names[0] ?? '')
+      setSeries(newSeries()); setGame(0)
+      setBusy('')
+    } catch (err) {
+      setIngestError(`Could not read those files: ${String(err).slice(0, 120)}`)
+      setBusy('')
+    }
+  }
 
   if (!ds) return <div className="loading">Loading pro draft data…</div>
 
@@ -65,9 +93,17 @@ export default function App() {
             <p className="sub">Fearless draft organizer and opponent scouting for competitive League</p>
           </div>
         </div>
-        <div className="dataset">
-          <span className="dot" />
-          {fmt(ds.meta.games)} pro games · {ds.meta.dateRange[0]} → {ds.meta.dateRange[1]}
+        <div className="sourcebar">
+          <div className="dataset">
+            <span className="dot" />
+            {fmt(ds.meta.games)} pro games · {ds.meta.dateRange[0]} → {ds.meta.dateRange[1]}
+            <em>{source}</em>
+          </div>
+          <label className="ghost filebtn">
+            {busy || 'Load GRID data'}
+            <input type="file" multiple accept=".csv,text/csv" onChange={(e) => loadGrid(e.target.files)} hidden />
+          </label>
+          {ingestError && <span className="err">{ingestError}</span>}
         </div>
       </header>
 
