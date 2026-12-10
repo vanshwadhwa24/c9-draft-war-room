@@ -50,3 +50,5 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 - App: 5 ban slots per team per game on the Fearless board (editable, click to rank suggestions), current-game bans removed from the picker, `banSuggestions()` in draft.ts, "What {team} bans first" card in Insights, ban tendencies in the prep sheet, Method/README copy updated.
 - Dataset now 2,490 games / 24,900 picks, 1,800 with ban data.
 - README pushed to main. gh-pages redeployed.
+- DEMO_SCRIPT.md written (2:30 narration + storyboard). Parent asked for the WAV on Dec 10 10:56 PM.
+- Wake prompt updated to current state (no more Cloudflare mention).
