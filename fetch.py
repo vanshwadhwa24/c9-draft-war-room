@@ -19,9 +19,9 @@ def call(url,tries=3):
 fields=("SG.GameId=GameId,SG.Team1=Team1,SG.Team2=Team2,SG.WinTeam=WinTeam,SG.DateTime_UTC=DateTime_UTC,"
         "SG.Tournament=Tournament,SG.OverviewPage=OverviewPage,SG.Gamename=Gamename,SG.MatchId=MatchId,"
         "SP.Team=PlayerTeam,SP.Champion=Champion,SP.Role=Role,SP.Name=PlayerName,SP.Link=PlayerLink")
-WHERE="SG.DateTime_UTC >= '2025-06-01' AND (SG.Tournament LIKE '%LCK%' OR SG.Tournament LIKE '%LPL%' OR SG.Tournament LIKE '%LEC%' OR SG.Tournament LIKE '%LCS%' OR SG.Tournament LIKE '%LTA%' OR SG.Tournament LIKE '%CBLOL%' OR SG.Tournament LIKE '%VCS%' OR SG.Tournament LIKE '%PCS%' OR SG.Tournament LIKE '%LJL%' OR SG.Tournament LIKE '%LLA%' OR SG.Tournament LIKE '%LCP%' OR SG.Tournament LIKE '%Worlds%' OR SG.Tournament LIKE '%MSI%' OR SG.Tournament LIKE '%First Stand%')"
+WHERE="SG.DateTime_UTC >= '2025-06-01' AND (SG.Tournament LIKE '%LCK%' OR SG.Tournament LIKE '%LPL%' OR SG.Tournament LIKE '%LEC%' OR SG.Tournament LIKE '%LCS%' OR SG.Tournament LIKE '%LTA%' OR SG.Tournament LIKE '%Worlds%' OR SG.Tournament LIKE '%MSI%' OR SG.Tournament LIKE '%First Stand%') AND SG.Tournament NOT LIKE '%Academy%' AND SG.Tournament NOT LIKE '%Challengers%' AND SG.Tournament NOT LIKE '%Youth%'"
 base=("tables=ScoreboardGames=SG,ScoreboardPlayers=SP&join_on=SG.GameId=SP.GameId&fields="+fields+
-      "&where="+urllib.parse.quote(WHERE)+"&order_by=SG.DateTime_UTC&limit=500")
+      "&where="+urllib.parse.quote(WHERE)+"&order_by=SG.DateTime_UTC+DESC&limit=500")
 st=json.load(open(STATE)) if os.path.exists(STATE) else {"offset":0,"done":False}
 deadline=time.time()+100
 while not st["done"] and time.time()<deadline:

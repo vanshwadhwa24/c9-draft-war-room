@@ -20,8 +20,8 @@ export default function App() {
 
   useEffect(() => { loadDataset().then((d) => {
     setDs(d)
-    const top = Object.entries(d.teams).filter(([, t]) => t.games >= 20).sort((a, b) => b[1].games - a[1].games).map(([k]) => k)
-    setMyTeam(top[0] ?? ''); setOppTeam(top[1] ?? '')
+    const top = Object.entries(d.teams).filter(([, t]) => t.games >= 10).sort((a, b) => b[1].games - a[1].games).map(([k]) => k)
+    setMyTeam(top[0] ?? ''); setOppTeam(top[1] ?? top[0] ?? '')
   }) }, [])
 
   if (!ds) return <div className="loading">Loading pro draft data…</div>

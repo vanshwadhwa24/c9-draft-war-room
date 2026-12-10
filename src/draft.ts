@@ -75,14 +75,14 @@ export function recommend(
   const myPool = mine?.roles?.[role] ?? []
   const maxN = myPool.reduce((a, b) => Math.max(a, b.n), 1)
 
-  const candidates = new Map<string, { comfort: number; myWin: number }>()
-  myPool.forEach((p) => candidates.set(p.champion, { comfort: norm(p.n, maxN), myWin: p.winRate }))
+  const candidates = new Map<string, { comfort: number; myWin: number; n: number }>()
+  myPool.filter((p) => p.n >= 2).forEach((p) => candidates.set(p.champion, { comfort: norm(p.n, maxN), myWin: p.winRate, n: p.n }))
 
   // if our pool is thin, fall back to the meta champions that can play the role
   Object.entries(ds.champions).forEach(([ch, prof]: [string, ChampProfile]) => {
     const roleStat = prof.roles?.[role]
     if (!roleStat || roleStat.picks < 2) return
-    if (!candidates.has(ch)) candidates.set(ch, { comfort: 0, myWin: roleStat.winRate })
+    if (!candidates.has(ch)) candidates.set(ch, { comfort: 0, myWin: roleStat.winRate, n: roleStat.picks })
   })
 
   const oppFaced = new Map((opp?.faced ?? []).map((f) => [f.champion, f]))
@@ -92,7 +92,10 @@ export function recommend(
     if (unavailable.has(champion)) return
     const prof = ds.champions[champion]
     if (!prof) return
-    const meta = Math.max(-1, Math.min(1, prof.delta / 12))
+    // shrink small samples toward 50% so a 1-0 champion does not look like a meta pick
+    const shrink = c.n / (c.n + 6)
+    const adjDelta = (prof.delta ?? 0) * shrink
+    const meta = Math.max(-1, Math.min(1, adjDelta / 12))
     const faced = oppFaced.get(champion)
     const oppWeak = faced ? Math.max(0, Math.min(1, (60 - faced.winRate) / 40)) : 0
     const score = 0.5 * c.comfort + 0.25 * (meta + 1) / 2 + 0.25 * oppWeak
@@ -100,7 +103,7 @@ export function recommend(
     const roleStat = mine?.roles?.[role]?.find((r) => r.champion === champion)
     if (roleStat) reasons.push(`${roleStat.n} picks, ${roleStat.winRate}% WR on ${myTeam}`)
     if (faced && faced.winRate < 50) reasons.push(`${oppTeam} ${faced.winRate}% vs it (${faced.n}g)`)
-    if (prof.delta >= 3) reasons.push(`meta ${prof.delta > 0 ? '+' : ''}${prof.delta}% WR`)
+    if (prof.delta >= 3 && c.n >= 5) reasons.push(`meta ${prof.delta > 0 ? '+' : ''}${prof.delta}% WR`)
     if (!reasons.length) reasons.push(`${prof.picks} pro picks, ${prof.winRate}% WR`)
     out.push({ champion, role, score, comfort: c.comfort, meta: prof.delta, oppWeak, reasons })
   })
