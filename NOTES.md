@@ -60,3 +60,4 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 - Frames: 01_empty, 02_series, 03_burned, 04_picks, 05_bans, 06_insights, 07_prep, 08_grid, 09_method, 10_end.
 - Verified by extracting frames at each segment boundary.
 - NEXT: upload to YouTube as Public on config-a, then Devpost submission.
+- BLOCKER Dec 10 11:04 PM: YouTube upload. studio.youtube.com on config-a redirects to a Google "Verify it's you" password prompt for vwadhwa_be24@thapar.edu. The vault has no login for that account (only "Thapar LMS login" for thapar.edu, which is not Google), and the vault's vanshreads@gmail.com Google password is rejected by Google. Asked the parent which channel should host the video and for a way in.
