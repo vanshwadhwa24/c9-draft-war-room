@@ -52,3 +52,11 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 - README pushed to main. gh-pages redeployed.
 - DEMO_SCRIPT.md written (2:30 narration + storyboard). Parent asked for the WAV on Dec 10 10:56 PM.
 - Wake prompt updated to current state (no more Cloudflare mention).
+
+## Update Dec 10 11:05 PM IST — demo video built
+- Voiceover from the parent (take B, 117.9s, /downloads/speech-20261210-172818-1412920d.wav).
+- Cut points derived from paragraph word counts and snapped to detected silence gaps, so each paragraph change lands on a cut.
+- ~/c9/video/draft-war-room-demo.mp4: 1920x1080, 122.4s (2:02), h264+aac, 4 MB. Also copied to /downloads/draft-war-room-demo.mp4.
+- Frames: 01_empty, 02_series, 03_burned, 04_picks, 05_bans, 06_insights, 07_prep, 08_grid, 09_method, 10_end.
+- Verified by extracting frames at each segment boundary.
+- NEXT: upload to YouTube as Public on config-a, then Devpost submission.

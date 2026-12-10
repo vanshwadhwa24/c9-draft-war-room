@@ -1,0 +1,38 @@
+[
+ {
+  "frame": "01_empty",
+  "dur": 19.92
+ },
+ {
+  "frame": "02_series",
+  "dur": 17.43
+ },
+ {
+  "frame": "03_burned",
+  "dur": 11.13
+ },
+ {
+  "frame": "04_picks",
+  "dur": 15.07
+ },
+ {
+  "frame": "05_bans",
+  "dur": 9.83
+ },
+ {
+  "frame": "06_insights",
+  "dur": 9.81
+ },
+ {
+  "frame": "07_prep",
+  "dur": 13.55
+ },
+ {
+  "frame": "08_grid",
+  "dur": 12.04
+ },
+ {
+  "frame": "09_method",
+  "dur": 9.1
+ }
+]
