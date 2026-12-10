@@ -147,7 +147,9 @@ export default function App() {
       {tab === 'insights' && <Insights ds={ds} myTeam={myTeam} oppTeam={oppTeam} />}
       {tab === 'method' && <Method ds={ds} />}
       <footer className="foot">
-        Draft data from Leaguepedia (CC BY-SA). This is a scouting aid, not a betting or prediction service.
+        {source.startsWith('GRID')
+          ? 'Draft data from the official GRID feed for the Cloud9 x JetBrains hackathon (processed locally in your browser, never uploaded).'
+          : 'Draft data from Leaguepedia (CC BY-SA).'} This is a scouting aid, not a betting or prediction service.
       </footer>
     </div>
   )
@@ -354,7 +356,8 @@ function Method({ ds }: { ds: Dataset }) {
     <div className="method">
       <h3>How this works</h3>
       <p><strong>Fearless Draft rules.</strong> In a fearless series a champion picked in any earlier game is unavailable for the rest of the series, for both teams. The board tracks every pick per game, burns used champions automatically, and shows how much of each role&apos;s pool is left before game 2, 3 and beyond.</p>
-      <p><strong>Where the data comes from.</strong> {fmt(ds.meta.picks)} player-level picks across {fmt(ds.meta.games)} pro games from Leaguepedia&apos;s community-maintained scoreboards ({ds.meta.dateRange[0]} to {ds.meta.dateRange[1]}). Built {ds.meta.generated}.</p>
+      <p><strong>Where the data comes from.</strong> Two sources, same shape. The demo set is {fmt(ds.meta.picks)} player-level picks across {fmt(ds.meta.games)} pro games from Leaguepedia&apos;s community scoreboards. Loading the official GRID feed (meta/games.csv + meta/rosters.csv from the hackathon starter repo) replaces it with event-grade LCK, LEC, LTA and LCS games. GRID files are parsed in the browser and never uploaded.</p>
+      <p><strong>Current source:</strong> {ds.meta.generated === 'grid' ? 'official GRID data' : 'Leaguepedia demo data'}, {fmt(ds.meta.games)} games, {ds.meta.dateRange[0]} to {ds.meta.dateRange[1]}.</p>
       <p><strong>How options are ranked.</strong> Each champion for a role scores on three signals: how often our team actually picks it in that role (comfort), its win-rate delta across the dataset (meta strength), and how badly the opponent has performed when facing it. Weights are 50 / 25 / 25.</p>
       <p><strong>What the win estimate is.</strong> Champion win-rate deltas for both drafts, summed and passed through a logistic curve. It measures draft strength, not match outcome, and it does not know about players, form or execution.</p>
       <p><strong>Limits.</strong> Pro drafts are not your league&apos;s meta. Pick order, bans and player-level form are not modelled. Teams with fewer than 10 games are hidden from the selectors.</p>

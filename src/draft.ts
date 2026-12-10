@@ -130,14 +130,11 @@ export function winEstimate(ds: Dataset, series: Series, gameIndex: number, myTe
 
 export type PoolWarning = { role: RoleName; available: number; note: string }
 
-/** How much of each role's realistic pool is left for the next game. */
-export function poolDepth(ds: Dataset, myTeam: string, role: RoleName, burned: Set<string>): number {
-  const pool = new Set<string>()
-  ;(ds.teams[myTeam]?.roles?.[role] ?? []).forEach((p) => pool.add(p.champion))
-  Object.entries(ds.champions).forEach(([ch, prof]) => {
-    const r = prof.roles?.[role]
-    if (r && r.picks >= 2) pool.add(ch)
-  })
+/** How much of this team's own champion pool for a role is still available. */
+export function poolDepth(ds: Dataset, team: string, role: RoleName, burned: Set<string>): number {
+  const own = (ds.teams[team]?.roles?.[role] ?? []).map((p) => p.champion)
+  const pool = new Set(own.length >= 4 ? own : [...own, ...Object.entries(ds.champions)
+    .filter(([, prof]) => (prof.roles?.[role]?.picks ?? 0) >= 2).map(([ch]) => ch)])
   let n = 0
   pool.forEach((ch) => { if (!burned.has(ch)) n += 1 })
   return n
