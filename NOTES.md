@@ -38,3 +38,8 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 - Free tier only, no payments; anything needing a card/terms goes to Vansh via parent.
 - Leaguepedia rate limits hard (500 rows/request, sleep, expect timeouts). GRID data makes it optional.
 - GRID starter README also documents VALORANT; Category 2 (LoL) only needs lol/ + meta/.
+
+## Update Dec 10 10:05 PM IST
+- Built+deployed+pushed: in-browser GRID ingest (verified live: 3,817 games), README.md written (uncommitted; commit with next push), per-team pool depth.
+- JetBrains: Junie CLI installed but needs auth (no token/API key; local model needs GPU). Cloud9 trial codes NOT yet in Gmail (only newsletters). Recheck each wake. Fallback: IntelliJ IDEA Community inspector / commit .junie folder.
+- Todo: commit README, AI_SHOWCASE.md, JetBrains story, demo video (parent tools speak), Devpost submit, report to parent.
