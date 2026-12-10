@@ -3,3 +3,9 @@ dist/
 data/raw.jsonl
 data/state.json
 *.log
+
+# GRID hackathon data is licensed and must never be redistributed:
+# keep anything derived from it out of the public repo.
+public/data-grid/
+stl-hackathon-2026-grid-starter/
+*.zst

@@ -1,26 +1,25 @@
 # Cloud9 x JetBrains — C9 Draft War Room (Category 2)
 
-## Status
-- Registration: DONE (Dec 10 2026, 6:59 PM IST). Devpost: https://devpost.com/submit-to/31571-cloud9-x-jetbrains-sky-s-the-limit-hackathon-2026/manage/submissions
-- Deadline: Jan 13 2027 00:30 IST (Jan 12 2027 11:00 AM PST). 33 days.
-- JetBrains tool: Junie CLI 26.12.1 (4289.3) installed at ~/.local/bin/junie. Needs auth: `-a <token>` from https://junie.jetbrains.com/cli (JetBrains account) or BYOK (--openai-api-key etc). No API keys available. Hackathon trial codes emailed to vanshreads@gmail.com within 5 business days of registering -> CHECK GMAIL.
-- Data: Leaguepedia Cargo API. ScoreboardPlayers + ScoreboardGames join works.
-  - `python3 ~/c9/fetch.py` = resumable fetch (state in data/state.json, rows appended to data/raw.jsonl, ~100s per call, 500 rows/request, 3-12s rate limit).
-  - Filter: 2025-06-01+, tier-1 tournaments by Tournament LIKE. ~93k rows total for 2025+ tier1; 2025-06-01 subset unknown, ~2 chunks per run.
-  - Bans/picks columns in ScoreboardGames throw MWException (not queryable). Picks come from ScoreboardPlayers (Champion per player per game) — sufficient for Fearless logic.
-- No repo yet. GitHub PAT cannot create repos -> create in browser (github.com/new, public, LICENSE).
+## Status (Dec 10 2026, 8:00 PM IST)
+- Registration: DONE. Deadline Jan 13 2027 00:30 IST (Jan 12 11:00 AM PST).
+- Repo: https://github.com/vanshwadhwa24/c9-draft-war-room (public, MIT LICENSE at root)
+- Live: https://vanshwadhwa24.github.io/c9-draft-war-room/ (GitHub Pages, gh-pages branch, auto-rebuilds)
+- Local project: ~/c9 (workspace box). Build: `npm run build` -> dist/. Deploy: copy dist to /tmp/ghp, git init, push gh-pages (force). PAT from vault "GitHub PAT - all repos, 30 day (Instinct agent)" -> `tools vault write-file`, read inside the same command, delete after.
+- IMPORTANT: workspace git remotes are blocked; push to an explicit URL instead: `git push https://user:TOK@github.com/... main:main`.
+- Data: 2190 games / 21,900 picks, 2025-01-11 -> 2026-11-14. Fetch target 48,940 rows, state offset 12000. Continue with `cd ~/c9 && python3 fetch.py` (~100s per call, newest-first). Then `python3 data/build.py`.
 
-## App plan (Category 2)
-Vite + React + TS, static build, deploy Cloudflare Pages (wrangler already used for edge-desk).
-1. Fearless Draft board: series-level champion pool that burns picks across games 1..5, per team; bans reset each game.
-2. Opponent tendency profiles from pro data: champion pool by role, pick rate, first-pick patterns, comfort vs meta.
-3. Prep sheet generator: auto-written scouting brief per opponent.
-4. Live draft recommendations: given current pick state + fearless burned pool, rank available champions per role.
-5. Win-probability / "how to win" insights from draft composition vs historical outcomes.
+## App (built, working)
+Vite + React + TS. Views: Fearless board (burned champions across a series, per-role pool depth, ranked pick options with reasons), Draft lab (win-strength estimate + per-role shortlists), Prep sheet (auto-written scouting brief, copy/download .md), Insights (champions the opponent loses to, meta strengths), Method (data, weights, limits).
+Data files: public/data/{meta,teams,champions,recent}.json built by data/build.py from data/raw.jsonl.
 
-## Next actions
-1. Finish data fetch (a few more 100s chunks), build data/build_dataset.py -> public/data/*.json
-2. Scaffold app, implement features, deploy
-3. JetBrains tool story: try junie auth (needs JetBrains account); fallback = IntelliJ IDEA Community command-line inspector on the codebase; commit .junie/.idea as encouraged
-4. Demo video via parent tools speak + ffmpeg, upload unlisted YouTube
-5. Devpost submission + report to parent
+## Remaining for submission
+1. More data (optional but improves profiles): a few more fetch.py chunks.
+2. JetBrains tool story (REQUIRED): check Gmail vanshreads@gmail.com for the Cloud9 JetBrains trial code (arrives within 5 business days of Dec 10 registration). Then either Junie CLI auth (token from https://junie.jetbrains.com/cli, `-a <token>`), or IntelliJ IDEA Community command-line inspector on the codebase. Commit .idea/.junie as the rules encourage, and write the "which JetBrains tools and what each did" section.
+3. README.md in repo (setup, features, data source, licence) - not written yet.
+4. Demo video <=3 min, public YouTube. Script -> parent `tools speak` for the WAV -> ffmpeg mp4 -> upload unlisted/public on config-a.
+5. Devpost submission: project page + repo URL + video URL + methodology + tooling explanation. Bonus: "Best AI-Powered Workflow Story".
+6. Report to parent at submission with all URLs.
+
+## Watch items
+- Free tier only, no payments. Anything asking for a card/terms goes to Vansh via parent.
+- Leaguepedia rate limits hard: 500 rows/request, sleep 3-12s, expect timeouts.

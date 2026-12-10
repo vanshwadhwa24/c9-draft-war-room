@@ -30,7 +30,8 @@ let cache: Dataset | null = null
 export async function loadDataset(): Promise<Dataset> {
   if (cache) return cache
   const base = import.meta.env.BASE_URL || './'
-  const get = async (f: string) => (await fetch(`${base}data/${f}`)).json()
+  const v = typeof __BUILD_STAMP__ === 'string' ? __BUILD_STAMP__ : '0'
+  const get = async (f: string) => (await fetch(`${base}data/${f}?v=${v}`)).json()
   const [meta, teams, champions, recent] = await Promise.all([
     get('meta.json'), get('teams.json'), get('champions.json'), get('recent.json'),
   ])
