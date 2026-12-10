@@ -21,6 +21,7 @@ export default function App() {
   const [source, setSource] = useState('Public pro data (Leaguepedia)')
   const [busy, setBusy] = useState('')
   const [ingestError, setIngestError] = useState('')
+  const [pending, setPending] = useState<Record<string, File>>({})
 
   useEffect(() => { loadDataset().then((d) => {
     setDs(d)
@@ -30,10 +31,15 @@ export default function App() {
 
   const loadGrid = async (fileList: FileList | null) => {
     if (!fileList || !fileList.length || !ds) return
-    const files = Array.from(fileList)
-    const find = (re: RegExp) => files.find((f) => re.test(f.name))
-    const games = find(/games\.csv$/i), rosters = find(/rosters\.csv$/i), teamsF = find(/teams\.csv$/i)
-    if (!games || !rosters) { setIngestError("Pick the GRID starter's meta/games.csv and meta/rosters.csv (teams.csv optional)."); return }
+    const merged: Record<string, File> = { ...pending }
+    Array.from(fileList).forEach((f) => { merged[f.name.toLowerCase()] = f })
+    setPending(merged)
+    const pick = (re: RegExp) => Object.entries(merged).find(([n]) => re.test(n))?.[1]
+    const games = pick(/games\.csv$/), rosters = pick(/rosters\.csv$/), teamsF = pick(/teams\.csv$/)
+    if (!games || !rosters) {
+      setIngestError(`Got ${Object.keys(merged).join(', ')}. Still need meta/games.csv and meta/rosters.csv.`)
+      return
+    }
     setBusy('Reading GRID files…'); setIngestError('')
     try {
       const [g, r, t] = await Promise.all([
@@ -45,7 +51,7 @@ export default function App() {
       setDs(next); setSource(`GRID official data (${next.meta.games} games)`)
       setMyTeam(names[0] ?? ''); setOppTeam(names[1] ?? names[0] ?? '')
       setSeries(newSeries()); setGame(0)
-      setBusy('')
+      setBusy(''); setPending({})
     } catch (err) {
       setIngestError(`Could not read those files: ${String(err).slice(0, 120)}`)
       setBusy('')
