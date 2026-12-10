@@ -96,3 +96,8 @@ pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);bo
 .dataset em{font-style:normal;color:#5f7691;border-left:1px solid var(--line);padding-left:8px;margin-left:2px}
 .filebtn{cursor:pointer;display:inline-block}
 .err{color:#ff8b9a;font-size:12px;max-width:320px}
+.fileinput{color:var(--dim);font-size:12px;max-width:260px}
+.fileinput::file-selector-button{background:transparent;border:1px dashed var(--line);color:var(--dim);border-radius:8px;
+  padding:7px 12px;cursor:pointer;font:inherit;margin-right:8px}
+.fileinput::file-selector-button:hover{color:var(--ink);border-color:#2b4a6b}
+.busy{color:var(--accent);font-size:12px}

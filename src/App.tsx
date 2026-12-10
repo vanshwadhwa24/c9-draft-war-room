@@ -105,10 +105,9 @@ export default function App() {
             {fmt(ds.meta.games)} pro games · {ds.meta.dateRange[0]} → {ds.meta.dateRange[1]}
             <em>{source}</em>
           </div>
-          <label className="ghost filebtn">
-            {busy || 'Load GRID data'}
-            <input type="file" multiple accept=".csv,text/csv" onChange={(e) => loadGrid(e.target.files)} hidden />
-          </label>
+          <input className="fileinput" type="file" multiple accept=".csv,text/csv"
+            aria-label="Load GRID data (games.csv, rosters.csv)" onChange={(e) => loadGrid(e.target.files)} />
+          {busy && <span className="busy">{busy}</span>}
           {ingestError && <span className="err">{ingestError}</span>}
         </div>
       </header>
