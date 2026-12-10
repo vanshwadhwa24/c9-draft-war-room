@@ -43,3 +43,10 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 - Built+deployed+pushed: in-browser GRID ingest (verified live: 3,817 games), README.md written (uncommitted; commit with next push), per-team pool depth.
 - JetBrains: Junie CLI installed but needs auth (no token/API key; local model needs GPU). Cloud9 trial codes NOT yet in Gmail (only newsletters). Recheck each wake. Fallback: IntelliJ IDEA Community inspector / commit .junie folder.
 - Todo: commit README, AI_SHOWCASE.md, JetBrains story, demo video (parent tools speak), Devpost submit, report to parent.
+
+## Update Dec 10 10:55 PM IST — ban intelligence shipped
+- New `fetch_bans.py` pulls Leaguepedia `ScoreboardGames.Team1Bans/Team2Bans` (comma separated, draft order) -> data/bans.jsonl (4,894 games, resumable, gitignored).
+- build.py joins bans into the dataset: per-game ban order in recent.json, per-champion ban counts, per-team `banned` (n, avgSlot, share).
+- App: 5 ban slots per team per game on the Fearless board (editable, click to rank suggestions), current-game bans removed from the picker, `banSuggestions()` in draft.ts, "What {team} bans first" card in Insights, ban tendencies in the prep sheet, Method/README copy updated.
+- Dataset now 2,490 games / 24,900 picks, 1,800 with ban data.
+- README pushed to main. gh-pages redeployed.

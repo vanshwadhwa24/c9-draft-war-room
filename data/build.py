@@ -105,7 +105,7 @@ for mid,gs in sorted(series.items(),key=lambda kv:max(x["date"] for x in kv[1]),
       "games":[{"gameId":g["gameId"],"winner":g["winner"],"comps":comp.get(g["gameId"],{}),
                  "bans":bans_by_game.get(g["gameId"],{})} for g in gs]})
 json.dump({"generated":datetime.date.today().isoformat(),"games":len(games),"picks":len(picks),
-  "teams":len(team_out),"champions":len(champ_out),"gamesWithBans":len(bans_by_game),
+  "teams":len(team_out),"champions":len(champ_out),"gamesWithBans":sum(1 for gid in games if gid in bans_by_game),
   "dateRange":[min(g["date"] for g in games.values()),max(g["date"] for g in games.values())]},open(f"{OUT}/meta.json","w"),indent=1)
 json.dump(team_out,open(f"{OUT}/teams.json","w"),separators=(",",":"))
 json.dump(champ_out,open(f"{OUT}/champions.json","w"),separators=(",",":"))
