@@ -113,7 +113,7 @@ prebuilt file to the in-browser import.
 
 Vite, React and TypeScript, no UI framework and no chart library. All the analysis is plain
 TypeScript in `src/draft.ts` (fearless rules, recommendations, draft strength, prep sheet) and
-`src/grid.ts` (CSV parsing and profile building). The whole app is about 1,600 lines.
+`src/grid.ts` (CSV parsing and profile building). The app itself is about 900 lines of TypeScript; the data pipelines add a few hundred lines of Python.
 
 ```
 src/
