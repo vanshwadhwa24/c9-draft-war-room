@@ -111,6 +111,37 @@ export function recommend(
   return out.sort((a, b) => b.score - a.score).slice(0, limit)
 }
 
+export type BanSuggestion = { champion: string; score: number; reasons: string[] }
+
+/**
+ * Rank champions worth banning for `team` right now.
+ * habit:    share of this team's games where they spend a ban on it (0-1)
+ * metaBan:  how often the whole dataset bans it (0-1)
+ * strength: positive win-rate delta
+ */
+export function banSuggestions(ds: Dataset, team: string, unavailable: Set<string>, limit = 7): BanSuggestion[] {
+  const prof = ds.teams[team]
+  const habit = new Map((prof?.banned ?? []).map((b) => [b.champion, b]))
+  const maxShare = Math.max(1, ...(prof?.banned ?? []).map((b) => b.share))
+  const maxBans = Math.max(1, ...Object.values(ds.champions).map((c) => c.bans ?? 0))
+  const out: BanSuggestion[] = []
+  Object.entries(ds.champions).forEach(([ch, c]) => {
+    if (unavailable.has(ch)) return
+    const tb = habit.get(ch)
+    const h = tb ? tb.share / maxShare : 0
+    const m = (c.bans ?? 0) / maxBans
+    const s = Math.max(0, Math.min(1, (c.delta ?? 0) / 10))
+    const score = 0.5 * h + 0.3 * m + 0.2 * s
+    if (score <= 0.02) return
+    const reasons: string[] = []
+    if (tb && tb.share > 0) reasons.push(`${tb.share}% of ${team} bans`)
+    if ((c.bans ?? 0) > 0) reasons.push(`${c.bans} bans in dataset`)
+    if ((c.delta ?? 0) > 0) reasons.push(`+${c.delta}% WR`)
+    out.push({ champion: ch, score, reasons: reasons.slice(0, 2) })
+  })
+  return out.sort((a, b) => b.score - a.score).slice(0, limit)
+}
+
 /** Draft-strength estimate from champion win-rate deltas. Honest about being a heuristic. */
 export function winEstimate(ds: Dataset, series: Series, gameIndex: number, myTeam: string, oppTeam: string) {
   const g = series.games[gameIndex]
@@ -157,6 +188,11 @@ export function prepSheet(ds: Dataset, myTeam: string, oppTeam: string): string 
     if (duos.length) lines.push(`\n## Pairs they like\n${duos.map((d) => `${d.pair.join(' + ')} (${d.n}x)`).join('; ')}`)
     const weak = (opp.faced ?? []).filter((f) => f.winRate <= 40 && f.n >= 2).slice(0, 6)
     if (weak.length) lines.push(`\n## Champions they lose to\n${weak.map((f) => `${f.champion} — ${f.winRate}% over ${f.n}g`).join('; ')}`)
+    const bans = (opp.banned ?? []).slice(0, 6)
+    if (bans.length) {
+      lines.push(`\n## What they ban first\n${bans.map((b) => `${b.champion} — ${b.share}% of their games, average slot ${b.avgSlot}`).join('; ')}`)
+      lines.push(`\n_Read: these are the champions ${oppTeam} removes before you can draft them, so treat them as unavailable and prepare a second answer in that role._`)
+    }
   }
   if (mine) {
     lines.push(`\n## Our comfort picks`)

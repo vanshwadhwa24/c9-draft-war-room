@@ -80,7 +80,7 @@ export function ingestGrid(files: GridFiles, priorChampions: Record<string, Cham
   }
   const teams = new Map<string, TeamAcc>()
   const champs = new Map<string, { picks: number; wins: number; roles: Record<string, { picks: number; wins: number }>; teams: Record<string, number> }>()
-  const seriesMap = new Map<string, { date: string; teams: string[]; games: { gameId: string; winner: string; comps: Record<string, Record<string, string>> }[] }>()
+  const seriesMap = new Map<string, { date: string; teams: string[]; games: { gameId: string; winner: string; comps: Record<string, Record<string, string>>; bans: Record<string, string[]> }[] }>()
 
   const blank = (): TeamAcc => ({
     games: 0, wins: 0, winRate: 0, lastSeen: '', roles: {}, combos: [], topChampions: [], faced: [],
@@ -165,7 +165,7 @@ export function ingestGrid(files: GridFiles, priorChampions: Record<string, Cham
     if (date > s.date) s.date = date
     const compsOut: Record<string, Record<string, string>> = {}
     Object.entries(drafts).forEach(([tid, roles]) => { compsOut[names[tid] ?? tid] = roles })
-    s.games.push({ gameId: gid, winner: names[winner] ?? winner, comps: compsOut })
+    s.games.push({ gameId: gid, winner: names[winner] ?? winner, comps: compsOut, bans: {} })
   })
 
   const teamOut: Record<string, TeamProfile> = {}
@@ -178,6 +178,7 @@ export function ingestGrid(files: GridFiles, priorChampions: Record<string, Cham
     })
     teamOut[name] = {
       games: t.games, wins: t.wins, winRate: pct(t.wins, t.games), lastSeen: t.lastSeen,
+      banGames: 0, banned: [],
       roles,
       combos: Object.entries(t.combos).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 10)
         .map(([k, n]) => ({ pair: k.split('|'), n })),
@@ -197,6 +198,7 @@ export function ingestGrid(files: GridFiles, priorChampions: Record<string, Cham
     })
     champOut[champion] = {
       picks: c.picks, wins: c.wins, winRate: wr, delta: Math.round((wr - 50) * 10) / 10, roles,
+      bans: 0,
       teams: Object.entries(c.teams).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([team, n]) => ({ team, n })),
     }
   })
@@ -211,6 +213,7 @@ export function ingestGrid(files: GridFiles, priorChampions: Record<string, Cham
     meta: {
       generated: 'grid', games: used, picks: [...champs.values()].reduce((a, c) => a + c.picks, 0),
       teams: Object.keys(teamOut).length, champions: Object.keys(champOut).length,
+      gamesWithBans: 0,
       dateRange: [dates[0] ?? '', dates[dates.length - 1] ?? ''],
     },
     teams: teamOut, champions: champOut, recent,

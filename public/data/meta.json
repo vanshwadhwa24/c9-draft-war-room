@@ -1,9 +1,10 @@
 {
  "generated": "2026-12-10",
- "games": 2190,
- "picks": 21900,
- "teams": 253,
- "champions": 151,
+ "games": 2490,
+ "picks": 24900,
+ "teams": 254,
+ "champions": 154,
+ "gamesWithBans": 4894,
  "dateRange": [
   "2025-01-11",
   "2026-11-14"

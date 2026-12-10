@@ -2,6 +2,28 @@ import json,os,collections,datetime
 RAW="data/raw.jsonl"; OUT="public/data"
 os.makedirs(OUT,exist_ok=True)
 seen=set(); games={}; picks=[]
+# bans: data/bans.jsonl from fetch_bans.py (Leaguepedia ScoreboardGames.Team1Bans/Team2Bans,
+# comma separated in draft order). Games without a row simply have no ban data.
+bans_by_game={}
+ban_count=collections.Counter()
+team_ban_games=collections.Counter()
+team_bans=collections.defaultdict(lambda: collections.defaultdict(list))
+if os.path.exists("data/bans.jsonl"):
+    for line in open("data/bans.jsonl"):
+        r=json.loads(line)
+        gid=r.get("GameId","")
+        if not gid: continue
+        t1,t2=r.get("Team1",""),r.get("Team2","")
+        b1=[c.strip() for c in (r.get("Team1Bans") or "").split(",") if c.strip()]
+        b2=[c.strip() for c in (r.get("Team2Bans") or "").split(",") if c.strip()]
+        if not b1 and not b2: continue
+        bans_by_game[gid]={t1:b1,t2:b2}
+        for team,lst in ((t1,b1),(t2,b2)):
+            team_ban_games[team]+=1
+            for i,ch in enumerate(lst):
+                ban_count[ch]+=1
+                team_bans[team][ch].append(i+1)
+
 ROLEMAP={"top":"Top","jungle":"Jungle","mid":"Mid","bot":"Bot","support":"Support","":"?"}
 for line in open(RAW):
     r=json.loads(line)
@@ -20,7 +42,7 @@ for line in open(RAW):
     if r.get("Champion"):
         picks.append({"gameId":gid,"team":r.get("PlayerTeam",""),"champion":r["Champion"],
                       "role":role,"player":r.get("PlayerName","")})
-print("games",len(games),"picks",len(picks))
+print("games",len(games),"picks",len(picks),"games with bans",len(bans_by_game))
 # per game team comps
 comp=collections.defaultdict(lambda: collections.defaultdict(dict))
 for p in picks:
@@ -61,12 +83,16 @@ for name,t in teams.items():
       "roles":{role:[{"champion":ch,"n":n,"winRate":pct(t["roleWins"][role][ch],n)} for ch,n in cnt.most_common(12)] for role,cnt in t["roles"].items()},
       "combos":[{"pair":p.split("|"),"n":n} for p,n in t["combos"].most_common(10) if n>=2],
       "topChampions":[{"champion":c,"n":n} for c,n in t["champs"].most_common(15)],
+      "banGames":team_ban_games.get(name,0),
+      "banned":[{"champion":ch,"n":len(slots),"avgSlot":round(sum(slots)/len(slots),1),
+                  "share":pct(len(slots),team_ban_games.get(name,0))}
+                 for ch,slots in sorted(team_bans.get(name,{}).items(),key=lambda kv:(-len(kv[1]),sum(kv[1])/len(kv[1])))[:15]],
       "faced":sorted([{"champion":c,"n":v["n"],"winRate":pct(v["wins"],v["n"])} for c,v in t["faced"].items() if v["n"]>=2],key=lambda x:-x["n"])[:25]}
 champ_out={}
 for ch,c in champs.items():
     if c["picks"]<3: continue
     wr=pct(c["wins"],c["picks"])
-    champ_out[ch]={"picks":c["picks"],"wins":c["wins"],"winRate":wr,"delta":round(wr-50,1),
+    champ_out[ch]={"bans":ban_count.get(ch,0),"picks":c["picks"],"wins":c["wins"],"winRate":wr,"delta":round(wr-50,1),
       "roles":{r:{"picks":v["picks"],"winRate":pct(v["wins"],v["picks"])} for r,v in c["roles"].items()},
       "teams":[{"team":t,"n":n} for t,n in c["teams"].most_common(5)]}
 series=collections.defaultdict(list)
@@ -76,9 +102,10 @@ for mid,gs in sorted(series.items(),key=lambda kv:max(x["date"] for x in kv[1]),
     gs=sorted(gs,key=lambda x:x["date"])
     recent.append({"matchId":mid,"date":gs[-1]["date"],"tournament":gs[-1]["tournament"],
       "teams":[gs[-1]["team1"],gs[-1]["team2"]],
-      "games":[{"gameId":g["gameId"],"winner":g["winner"],"comps":comp.get(g["gameId"],{})} for g in gs]})
+      "games":[{"gameId":g["gameId"],"winner":g["winner"],"comps":comp.get(g["gameId"],{}),
+                 "bans":bans_by_game.get(g["gameId"],{})} for g in gs]})
 json.dump({"generated":datetime.date.today().isoformat(),"games":len(games),"picks":len(picks),
-  "teams":len(team_out),"champions":len(champ_out),
+  "teams":len(team_out),"champions":len(champ_out),"gamesWithBans":len(bans_by_game),
   "dateRange":[min(g["date"] for g in games.values()),max(g["date"] for g in games.values())]},open(f"{OUT}/meta.json","w"),indent=1)
 json.dump(team_out,open(f"{OUT}/teams.json","w"),separators=(",",":"))
 json.dump(champ_out,open(f"{OUT}/champions.json","w"),separators=(",",":"))

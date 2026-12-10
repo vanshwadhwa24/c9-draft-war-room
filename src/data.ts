@@ -2,20 +2,30 @@ export type RoleName = 'Top' | 'Jungle' | 'Mid' | 'Bot' | 'Support'
 export const ROLES: RoleName[] = ['Top', 'Jungle', 'Mid', 'Bot', 'Support']
 
 export type RoleStat = { champion: string; n: number; winRate: number }
+export type BanStat = { champion: string; n: number; avgSlot: number; share: number }
 export type TeamProfile = {
   games: number; wins: number; winRate: number; lastSeen: string
   roles: Partial<Record<RoleName, RoleStat[]>>
   combos: { pair: string[]; n: number }[]
   topChampions: { champion: string; n: number }[]
   faced: { champion: string; n: number; winRate: number }[]
+  banGames: number
+  banned: BanStat[]
 }
 export type ChampProfile = {
   picks: number; wins: number; winRate: number; delta: number
+  bans: number
   roles: Partial<Record<RoleName, { picks: number; winRate: number }>>
   teams: { team: string; n: number }[]
 }
-export type Meta = { generated: string; games: number; picks: number; teams: number; champions: number; dateRange: string[] }
-export type SeriesGame = { gameId: string; winner: string; comps: Record<string, Record<string, string>> }
+export type Meta = {
+  generated: string; games: number; picks: number; teams: number; champions: number
+  gamesWithBans?: number; dateRange: string[]
+}
+export type SeriesGame = {
+  gameId: string; winner: string; comps: Record<string, Record<string, string>>
+  bans?: Record<string, string[]>
+}
 export type RecentSeries = { matchId: string; date: string; tournament: string; teams: string[]; games: SeriesGame[] }
 
 export type Dataset = {

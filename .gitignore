@@ -9,3 +9,6 @@ data/state.json
 public/data-grid/
 stl-hackathon-2026-grid-starter/
 *.zst
+
+data/bans.jsonl
+data/bans_state.json

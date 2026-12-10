@@ -25,6 +25,11 @@ an earlier game is burned automatically and marked with the game and side that u
 each team, five counters show how much of that team's own pool is left per role, so a role
 that is about to run dry is visible before you are in the draft.
 
+**Ban intelligence.** Each game keeps both teams' five bans in the order they were spent. Click a
+ban slot and the app ranks who is worth banning: how often this team actually spends a ban on
+the champion, how often the whole dataset bans it, and its win-rate delta. Anything banned in
+the current game drops out of the picker, so the board always reflects what is really gone.
+
 **Ranked options with reasons.** Click any slot and the app ranks the champions still
 available for that role. The score mixes three signals:
 
@@ -41,11 +46,11 @@ Every option carries the numbers that produced it ("4 picks, 100% WR on Dplus Ki
 per-role shortlist for whatever is still unpicked.
 
 **Prep sheet.** One click turns the opponent's profile into a written brief: form, pool by
-role, the pairs they like, the champions they lose to, and a fearless note for games 2 and 3.
-Copy it or download it as Markdown.
+role, the pairs they like, the champions they lose to, what they ban first, and a fearless
+note for games 2 and 3. Copy it or download it as Markdown.
 
-**Insights.** The champions the opponent loses to, the strongest champions in the dataset, and
-their comfort picks per role.
+**Insights.** The champions the opponent loses to, what they ban first and in which slot, the
+strongest champions in the dataset with pick and ban counts, and their comfort picks per role.
 
 ## Data
 
@@ -71,9 +76,13 @@ Bans are not in the CSVs. They live in `lol/events_<series>_grid.jsonl.zst` as
 `team-banned-character` events, in draft order.
 
 **2. Leaguepedia demo data.** The deployed app starts on a public dataset built from
-Leaguepedia's community scoreboards (CC BY-SA): 2,190 games and 21,900 player-level picks from
-January 2025 to November 2026. That is what loads with no setup, so the app is never empty for
-a judge.
+Leaguepedia's community scoreboards (CC BY-SA): 2,490 games and 24,900 player-level picks from
+January 2025 to November 2026, and ban lists for 1,800 of those games. That is what loads with
+no setup, so the app is never empty for a judge.
+
+Bans come from the same scoreboards (`Team1Bans` / `Team2Bans`, comma separated in draft
+order), pulled by `fetch_bans.py`. GRID's CSV exports do not carry bans, so the demo set is the
+one with full ban order today; in the GRID feed they live in the per-series event streams.
 
 Roles are not in the GRID feed, so each champion is mapped to the role it is most often played
 in the public data (`src/grid.ts`).
@@ -92,6 +101,7 @@ Pages from the `gh-pages` branch.
 Optional: rebuild the demo dataset from the raw Leaguepedia pull.
 
 ```bash
+python3 fetch_bans.py                                    # -> data/bans.jsonl (ban lists)
 python3 data/build.py                                    # -> public/data/*.json
 python3 scripts/grid_ingest.py ../stl-hackathon-2026-grid-starter public/data-grid
 ```
@@ -108,11 +118,12 @@ TypeScript in `src/draft.ts` (fearless rules, recommendations, draft strength, p
 ```
 src/
   App.tsx      views: board, lab, prep sheet, insights, method
-  draft.ts     fearless rules, ranking, win-strength estimate, prep sheet text
+  draft.ts     fearless rules, ranking, ban suggestions, win-strength estimate, prep sheet text
   grid.ts      GRID CSV ingest, role inference, profile building
   data.ts      dataset loading and types
 scripts/
   grid_ingest.py   offline GRID -> dataset conversion
+fetch_bans.py      Leaguepedia ban lists -> data/bans.jsonl
 data/
   build.py         Leaguepedia raw -> dataset
 ```
@@ -125,8 +136,10 @@ data/
   players, form, side selection or execution, and it is not a betting tool.
 - Pro drafts are not your league's meta. The tool is most useful for the shape of a series
   (pool depth, priority, what the opponent loses to), not for copying picks.
-- Ban order is not surfaced yet. Bans do not carry across games in fearless, so the board
-  works from picks alone.
+- Ban order is shown for the demo dataset. GRID mode reads picks only, because GRID ships bans
+  inside the compressed per-series event streams rather than the CSVs.
+- Pick order inside a phase is not modelled. Bans are tracked per game, and only picks carry
+  across games, which is what fearless does.
 - Teams with fewer than 10 games are hidden from the selectors.
 
 ## Licence

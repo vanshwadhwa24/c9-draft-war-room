@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ROLES, loadDataset, type Dataset, type RoleName } from './data'
 import { ingestGrid } from './grid'
 import {
-  emptyGame, newSeries, burnedBefore, usedInSeries, recommend, winEstimate, poolDepth, prepSheet,
+  emptyGame, newSeries, burnedBefore, usedInSeries, recommend, banSuggestions, winEstimate, poolDepth, prepSheet,
   type Series, type Side, type GameDraft,
 } from './draft'
 
@@ -18,6 +18,7 @@ export default function App() {
   const [series, setSeries] = useState<Series>(newSeries())
   const [game, setGame] = useState(0)
   const [slot, setSlot] = useState<{ side: Side; role: RoleName } | null>(null)
+  const [banSlot, setBanSlot] = useState<{ side: Side; index: number } | null>(null)
   const [source, setSource] = useState('Public pro data (Leaguepedia)')
   const [busy, setBusy] = useState('')
   const [ingestError, setIngestError] = useState('')
@@ -72,6 +73,19 @@ export default function App() {
     })
   }
 
+  const setBan = (side: Side, index: number, champion: string) => {
+    setSeries((s) => ({
+      games: s.games.map((x, i) => {
+        if (i !== game) return x
+        const cur = [...(x.bans?.[side] ?? [])]
+        while (cur.length <= index) cur.push('')
+        cur[index] = champion
+        while (cur.length && !cur[cur.length - 1]) cur.pop()
+        return { ...x, bans: { ...(x.bans ?? { us: [], them: [] }), [side]: cur } }
+      }),
+    }))
+  }
+
   const loadDemo = () => {
     const pick = ds.recent.find((r) => r.games.length >= 2 && r.teams.length === 2) ?? ds.recent[0]
     if (!pick) return
@@ -83,6 +97,7 @@ export default function App() {
         if (c1) draft.picks.us[role] = c1
         if (c2) draft.picks.them[role] = c2
       })
+      if (rg.bans) draft.bans = { us: rg.bans[t1] ?? [], them: rg.bans[t2] ?? [] }
       return draft
     })
     setMyTeam(pick.teams[0]); setOppTeam(pick.teams[1])
@@ -103,6 +118,7 @@ export default function App() {
           <div className="dataset">
             <span className="dot" />
             {fmt(ds.meta.games)} pro games · {ds.meta.dateRange[0]} → {ds.meta.dateRange[1]}
+            {!!ds.meta.gamesWithBans && <span> · {fmt(ds.meta.gamesWithBans)} with ban data</span>}
             <em>{source}</em>
           </div>
           <input className="fileinput" type="file" multiple accept=".csv,text/csv"
@@ -140,6 +156,7 @@ export default function App() {
         <Board
           ds={ds} series={series} game={game} setGame={setGame} setSeries={setSeries}
           burned={burned} slot={slot} setSlot={setSlot} setPick={setPick} myTeam={myTeam} oppTeam={oppTeam}
+          banSlot={banSlot} setBanSlot={setBanSlot} setBan={setBan}
         />
       )}
       {tab === 'lab' && <Lab ds={ds} series={series} game={game} myTeam={myTeam} oppTeam={oppTeam} used={used} />}
@@ -163,16 +180,23 @@ function Board(props: {
   setSlot: (s: { side: Side; role: RoleName } | null) => void
   setPick: (side: Side, role: RoleName, champion: string) => void
   myTeam: string; oppTeam: string
+  banSlot: { side: Side; index: number } | null
+  setBanSlot: (s: { side: Side; index: number } | null) => void
+  setBan: (side: Side, index: number, champion: string) => void
 }) {
-  const { ds, series, game, setGame, setSeries, burned, slot, setSlot, setPick, myTeam, oppTeam } = props
+  const { ds, series, game, setGame, setSeries, burned, slot, setSlot, setPick, myTeam, oppTeam,
+    banSlot, setBanSlot, setBan } = props
   const g = series.games[game]
+  const teamOf = (side: Side) => (side === 'us' ? myTeam : oppTeam)
   const unavailable = new Set<string>()
   burned.forEach((_, ch) => unavailable.add(ch))
   ;(['us', 'them'] as Side[]).forEach((side) => ROLES.forEach((role) => {
     const ch = g.picks[side][role]; if (ch) unavailable.add(ch)
   }))
+  ;(['us', 'them'] as Side[]).forEach((side) => (g.bans?.[side] ?? []).forEach((ch: string) => { if (ch) unavailable.add(ch) }))
 
   const recs = slot ? recommend(ds, slot.side === 'us' ? myTeam : oppTeam, slot.side === 'us' ? oppTeam : myTeam, slot.role, unavailable, 7) : []
+  const banRecs = banSlot ? banSuggestions(ds, teamOf(banSlot.side), unavailable, 7) : []
 
   return (
     <div className="board-wrap">
@@ -192,7 +216,7 @@ function Board(props: {
               const active = slot?.side === side && slot?.role === role
               return (
                 <button key={role} className={`slot ${ch ? 'filled' : ''} ${active ? 'active' : ''}`}
-                  onClick={() => setSlot(active ? null : { side, role })}>
+                  onClick={() => { setBanSlot(null); setSlot(active ? null : { side, role }) }}>
                   <span className="role">{role}</span>
                   <span className="champ">{ch ?? 'pick…'}</span>
                   {ch && <span className="clear" onClick={(e) => { e.stopPropagation(); setPick(side, role, '') }}>×</span>}
@@ -205,11 +229,42 @@ function Board(props: {
                 return <span key={role} className={n <= 3 ? 'thin' : ''}>{role.slice(0, 3)} {n}</span>
               })}
             </div>
+            <div className="banrow">
+              <span className="banlabel">Bans</span>
+              {Array.from({ length: 5 }).map((_, i) => {
+                const ch = (g.bans?.[side] ?? [])[i]
+                const active = banSlot?.side === side && banSlot.index === i
+                return (
+                  <button key={i} className={`banslot ${ch ? 'filled' : ''} ${active ? 'active' : ''}`}
+                    title={ch ? `Ban ${i + 1}: ${ch}` : `Ban ${i + 1}`}
+                    onClick={() => { setSlot(null); setBanSlot(active ? null : { side, index: i }) }}>
+                    <span className="bnum">{i + 1}</span>
+                    <span className="bch">{ch ?? '—'}</span>
+                    {ch && <span className="clear" onClick={(e) => { e.stopPropagation(); setBan(side, i, '') }}>×</span>}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         ))}
 
         <div className="picker">
-          {!slot && <p className="hint">Pick a slot to see ranked options. Champions used earlier in the series are already gone.</p>}
+          {!slot && !banSlot && <p className="hint">Pick a slot to see ranked options, or a ban slot to see what this team removes first. Champions used earlier in the series are already gone.</p>}
+          {banSlot && (
+            <>
+              <h4>Ban {banSlot.index + 1} for {teamOf(banSlot.side)}</h4>
+              <p className="hint">Ranked by how often this team spends a ban here, how often the dataset bans the champion, and its win-rate delta.</p>
+              {banRecs.map((r, i) => (
+                <button key={r.champion} className="rec" onClick={() => { setBan(banSlot.side, banSlot.index, r.champion); setBanSlot(null) }}>
+                  <span className="rank">{i + 1}</span>
+                  <span className="name">{r.champion}</span>
+                  <span className="score">{Math.round(r.score * 100)}</span>
+                  <span className="why">{r.reasons.join(' · ')}</span>
+                </button>
+              ))}
+              <FallbackList ds={ds} role="Mid" unavailable={unavailable} onPick={(c) => { setBan(banSlot.side, banSlot.index, c); setBanSlot(null) }} label="Full champion list" />
+            </>
+          )}
           {slot && (
             <>
               <h4>{slot.role} for {slot.side === 'us' ? myTeam : oppTeam}</h4>
@@ -242,14 +297,14 @@ function Board(props: {
   )
 }
 
-function FallbackList({ ds, role, unavailable, onPick }: { ds: Dataset; role: RoleName; unavailable: Set<string>; onPick: (c: string) => void }) {
+function FallbackList({ ds, role, unavailable, onPick, label }: { ds: Dataset; role: RoleName; unavailable: Set<string>; onPick: (c: string) => void; label?: string }) {
   const all = Object.entries(ds.champions)
     .filter(([ch, p]) => (p.roles?.[role]?.picks ?? 0) >= 2 && !unavailable.has(ch))
     .sort((a, b) => b[1].picks - a[1].picks)
     .map(([ch]) => ch)
   return (
     <div className="fallback">
-      <label>Full {role} pool
+      <label>{label ?? `Full ${role} pool`}
         <select defaultValue="" onChange={(e) => { if (e.target.value) onPick(e.target.value) }}>
           <option value="">{all.length} champions available…</option>
           {all.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -330,12 +385,24 @@ function Insights({ ds, myTeam, oppTeam }: { ds: Dataset; myTeam: string; oppTea
         {!weak.length && <p className="hint">Not enough games on this team yet.</p>}
       </div>
       <div className="card">
+        <h4>What {oppTeam} bans first</h4>
+        {(opp?.banned ?? []).slice(0, 8).map((b) => (
+          <div key={b.champion} className="ins-row">
+            <span>{b.champion}</span>
+            <span className="meter"><span style={{ width: `${Math.min(100, b.share)}%` }} /></span>
+            <span className="num">{b.share}%</span><span className="num dim">s{b.avgSlot}</span>
+          </div>
+        ))}
+        {!(opp?.banned ?? []).length && <p className="hint">No ban data for this team yet.</p>}
+        {!!opp?.banned?.length && <p className="fine">Share of their {opp.banGames} games with ban data. s = average ban slot, 1 is their first ban.</p>}
+      </div>
+      <div className="card">
         <h4>Strongest champions in the dataset</h4>
         {meta.slice(0, 8).map(([ch, p]) => (
           <div key={ch} className="ins-row">
             <span>{ch}</span>
             <span className="meter"><span style={{ width: `${Math.min(100, p.winRate)}%` }} /></span>
-            <span className="num">{p.winRate}%</span><span className="num dim">{p.picks}p</span>
+            <span className="num">{p.winRate}%</span><span className="num dim">{p.picks}p {p.bans ?? 0}b</span>
           </div>
         ))}
       </div>
@@ -355,12 +422,13 @@ function Method({ ds }: { ds: Dataset }) {
   return (
     <div className="method">
       <h3>How this works</h3>
-      <p><strong>Fearless Draft rules.</strong> In a fearless series a champion picked in any earlier game is unavailable for the rest of the series, for both teams. The board tracks every pick per game, burns used champions automatically, and shows how much of each role&apos;s pool is left before game 2, 3 and beyond.</p>
+      <p><strong>Fearless Draft rules.</strong> In a fearless series a champion picked in any earlier game is unavailable for the rest of the series, for both teams. The board tracks every pick per game, burns used champions automatically, and shows how much of each role&apos;s pool is left before game 2, 3 and beyond. Bans sit beside the picks: each game keeps the five bans per team in the order they were spent, and anything banned in the current game is removed from the picker.</p>
       <p><strong>Where the data comes from.</strong> Two sources, same shape. The demo set is {fmt(ds.meta.picks)} player-level picks across {fmt(ds.meta.games)} pro games from Leaguepedia&apos;s community scoreboards. Loading the official GRID feed (meta/games.csv + meta/rosters.csv from the hackathon starter repo) replaces it with event-grade LCK, LEC, LTA and LCS games. GRID files are parsed in the browser and never uploaded.</p>
       <p><strong>Current source:</strong> {ds.meta.generated === 'grid' ? 'official GRID data' : 'Leaguepedia demo data'}, {fmt(ds.meta.games)} games, {ds.meta.dateRange[0]} to {ds.meta.dateRange[1]}.</p>
       <p><strong>How options are ranked.</strong> Each champion for a role scores on three signals: how often our team actually picks it in that role (comfort), its win-rate delta across the dataset (meta strength), and how badly the opponent has performed when facing it. Weights are 50 / 25 / 25.</p>
       <p><strong>What the win estimate is.</strong> Champion win-rate deltas for both drafts, summed and passed through a logistic curve. It measures draft strength, not match outcome, and it does not know about players, form or execution.</p>
-      <p><strong>Limits.</strong> Pro drafts are not your league&apos;s meta. Pick order, bans and player-level form are not modelled. Teams with fewer than 10 games are hidden from the selectors.</p>
+      <p><strong>Where the bans come from.</strong> The same community scoreboards carry each team&apos;s ban list in draft order. The app counts how often a team spends a ban on a champion and in which slot, which is what the ban suggestions and the &quot;bans first&quot; card rank on. GRID&apos;s CSV exports do not include bans; in that feed they live in the per-series event streams, so GRID mode shows picks and fearless burn only.</p>
+      <p><strong>Limits.</strong> Pro drafts are not your league&apos;s meta. Pick order inside a phase and player-level form are not modelled. Teams with fewer than 10 games are hidden from the selectors.</p>
     </div>
   )
 }
