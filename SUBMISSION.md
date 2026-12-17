@@ -97,9 +97,12 @@ JetBrains account, did real work on this repo:
   published dataset and fails with a named field and file when anything the app depends on goes
   missing, so a bad data build cannot ship quietly. It read `.junie/guidelines.md` for the
   project rules: never commit GRID data, keep the build static, keep analysis pure.
-- **JetBrains All Products Pack** (from the hackathon codes) licenses the JetBrains IDEs the
-  project opens in.
-- **JetBrains AI Ultimate** (from the hackathon codes) is the subscription Junie runs on.
+- **JetBrains All Products Pack** and **JetBrains AI Ultimate** are the licences from the
+  hackathon's own promo codes. The account they sit on was created for this hackathon; no payment
+  method was added and automatic renewal is off, so both orders are $0.00 and both licences end
+  on February 17, 2027 unless renewed by hand. Licence IDs 4QVCIUVIL9 and L9TO7H83Q6, orders
+  R36375091 and R36375097. The only terms accepted were JetBrains' standard Toolbox Subscription
+  Agreement, which activates any JetBrains licence.
 
 The rest of the toolchain: Node and Vite for the build, Python 3 for the data pipelines, ffmpeg
 for the demo video.

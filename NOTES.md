@@ -65,7 +65,7 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 ## Update Dec 18 2:17 AM IST — JetBrains tooling done for real
 - The Cloud9 JetBrains codes were in Gmail all along: message 1a2623c3a21339eb from janet@devpost.com, Dec 10 11:14 PM IST (my earlier search missed it). Codes are in the vault, never in the repo.
 - JetBrains account created on vanshreads@gmail.com (vault "JetBrains account (vanshreads@gmail.com)", vault-generated password, email verified). No Google SSO.
-- Redeemed both codes. Account shows: All Products Pack, licence 4QVCIUVIL9; JetBrains AI Ultimate, licence L9T07HB3Q6. Both billing date Feb 17 2027, no payment method on file, so nothing can charge and they lapse. Accepted the standard Toolbox Subscription Agreement to activate; told the parent.
+- Redeemed both codes. Account shows: All Products Pack, licence 4QVCIUVIL9; JetBrains AI Ultimate, licence L9TO7H83Q6. Both billing date Feb 17 2027, no payment method on file, so nothing can charge and they lapse. Accepted the standard Toolbox Subscription Agreement to activate; told the parent.
 - Junie CLI token created at junie.jetbrains.com/tokens, stored in the vault as "Junie CLI token (vanshreads@gmail.com)". The vault needs Vansh's approval before copying it to the sandbox; the token can be reissued from that page.
 - Junie did real work: scripts/check-data.mjs + npm run check:data, reading .junie/guidelines.md. Verified independently: passes on real data, fails with a named field when meta.games is removed. Commit c20d187.
 - SUBMISSION.md tooling section filled in; checklist updated.
@@ -75,3 +75,9 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 - Devpost submission: after the video has a URL.
 - The repo carries a video/ folder (frames + mp4, 4 MB) from an earlier commit; gitignore it if the parent wants it out.
 - The workspace gets reset between runs: re-clone the repo, reinstall Junie with `curl -fsSL https://junie.jetbrains.com/install.sh | bash`.
+
+## Update Dec 18 3:10 AM IST — billing verified on the account itself
+- Transactions: two orders, both Dec 17 2026, both $0.00 (R36375091 All Products Pack, R36375097 AI Ultimate). Licence IDs 4QVCIUVIL9 and L9TO7H83Q6.
+- Payment Methods page: no saved method, only an "Add credit card" action. Both licences show "Add a payment method to renew your monthly subscription automatically", which is the enable-auto-renewal control, so auto-renewal is OFF and there is nothing to disable.
+- JetBrains FAQ (sales.jetbrains.com/hc/en-gb/articles/8951250036370): auto-renewal is enabled by adding a payment method; disabling it keeps the subscription active until the billing date. So the licences simply end Feb 17 2027, no charge, no renewal.
+- SUBMISSION.md now states all of this plainly.
