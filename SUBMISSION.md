@@ -90,9 +90,19 @@ games where they spend a ban on the champion, weighted with the dataset-wide ban
 draft-strength bar sums champion deltas for both comps and passes them through a logistic curve;
 it measures draft strength, not match outcome.
 
-**Tooling.** OPEN — this section needs the JetBrains tool that actually did work on the project,
-with one line per tool and what it did. The rest of the toolchain: Node and Vite for the build,
-Python 3 for the data pipelines, ffmpeg for the demo video.
+**JetBrains tooling.** Junie, JetBrains' AI coding agent, run from the Junie CLI against a
+JetBrains account, did real work on this repo:
+
+- **Junie CLI** wrote `scripts/check-data.mjs` and wired `npm run check:data`. It validates the
+  published dataset and fails with a named field and file when anything the app depends on goes
+  missing, so a bad data build cannot ship quietly. It read `.junie/guidelines.md` for the
+  project rules: never commit GRID data, keep the build static, keep analysis pure.
+- **JetBrains All Products Pack** (from the hackathon codes) licenses the JetBrains IDEs the
+  project opens in.
+- **JetBrains AI Ultimate** (from the hackathon codes) is the subscription Junie runs on.
+
+The rest of the toolchain: Node and Vite for the build, Python 3 for the data pipelines, ffmpeg
+for the demo video.
 
 ### Challenges we ran into
 
@@ -141,5 +151,5 @@ data is proprietary, licensed for this hackathon only, and is not included in th
 - [x] Live app with no login
 - [x] Methodology in the app (Method tab) and in this write-up
 - [ ] Demo video public on YouTube
-- [ ] Tooling explanation naming the JetBrains tool(s) used
-- [ ] `.idea/` and/or `.junie/` committed (encouraged)
+- [x] Tooling explanation naming the JetBrains tool(s) used
+- [x] `.junie/` committed (encouraged)

@@ -109,6 +109,12 @@ python3 scripts/grid_ingest.py ../stl-hackathon-2026-grid-starter public/data-gr
 `scripts/grid_ingest.py` produces the same dataset shape offline, for anyone who prefers a
 prebuilt file to the in-browser import.
 
+## Tooling
+
+The data checker (`scripts/check-data.mjs`, `npm run check:data`) was written by Junie, JetBrains'
+AI coding agent, running from the Junie CLI against a JetBrains account, using the project rules in
+`.junie/guidelines.md`. It fails the check when the published dataset loses a field the app reads.
+
 ## How it is built
 
 Vite, React and TypeScript, no UI framework and no chart library. All the analysis is plain
