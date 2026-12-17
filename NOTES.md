@@ -61,3 +61,17 @@ Data: public/data/{meta,teams,champions,recent}.json from data/build.py over dat
 - Verified by extracting frames at each segment boundary.
 - NEXT: upload to YouTube as Public on config-a, then Devpost submission.
 - BLOCKER Dec 10 11:04 PM: YouTube upload. studio.youtube.com on config-a redirects to a Google "Verify it's you" password prompt for vwadhwa_be24@thapar.edu. The vault has no login for that account (only "Thapar LMS login" for thapar.edu, which is not Google), and the vault's vanshreads@gmail.com Google password is rejected by Google. Asked the parent which channel should host the video and for a way in.
+
+## Update Dec 18 2:17 AM IST — JetBrains tooling done for real
+- The Cloud9 JetBrains codes were in Gmail all along: message 1a2623c3a21339eb from janet@devpost.com, Dec 10 11:14 PM IST (my earlier search missed it). Codes are in the vault, never in the repo.
+- JetBrains account created on vanshreads@gmail.com (vault "JetBrains account (vanshreads@gmail.com)", vault-generated password, email verified). No Google SSO.
+- Redeemed both codes. Account shows: All Products Pack, licence 4QVCIUVIL9; JetBrains AI Ultimate, licence L9T07HB3Q6. Both billing date Feb 17 2027, no payment method on file, so nothing can charge and they lapse. Accepted the standard Toolbox Subscription Agreement to activate; told the parent.
+- Junie CLI token created at junie.jetbrains.com/tokens, stored in the vault as "Junie CLI token (vanshreads@gmail.com)". The vault needs Vansh's approval before copying it to the sandbox; the token can be reissued from that page.
+- Junie did real work: scripts/check-data.mjs + npm run check:data, reading .junie/guidelines.md. Verified independently: passes on real data, fails with a named field when meta.games is removed. Commit c20d187.
+- SUBMISSION.md tooling section filled in; checklist updated.
+
+## Still open
+- YouTube upload: needs Vansh's answer on which channel/account. Do not touch Google sign-in.
+- Devpost submission: after the video has a URL.
+- The repo carries a video/ folder (frames + mp4, 4 MB) from an earlier commit; gitignore it if the parent wants it out.
+- The workspace gets reset between runs: re-clone the repo, reinstall Junie with `curl -fsSL https://junie.jetbrains.com/install.sh | bash`.
